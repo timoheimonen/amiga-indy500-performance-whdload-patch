@@ -1,4 +1,4 @@
-; Indianapolis 500 WHDLoad Slave V1.1
+; Indianapolis 500 WHDLoad Slave V1.2
 ; Copyright (c) 2026 Timo Heimonen <timo.heimonen@proton.me>
 ; Licensed under the MIT License. See the LICENSE file for details.
 ;
@@ -53,7 +53,7 @@ FM_SIZE         equ 28
 FMF_FLAT        equ 1               ; flat (a roof), else vertical
 FMF_ZMIN        equ 2               ; v origin at the polygon's lowest z
 FMF_V           equ 4               ; atlas V, else H
-FM_NLUT         equ 9
+FM_NLUT         equ 10
 ST_LUT          equ 6               ; seats: the tables of colours 7, 8 and 0
 ST_MEAN         equ 9               ; texel of the far, flat seats
 ST_KMAX         equ 6               ; flat from this k on (256 units a pixel, or far)
@@ -90,6 +90,7 @@ GR_Z            equ 7               ; turn guardrail: z of the game's lower rail
 GR_H            equ 14              ; its height from the ground
 GR_KFAR         equ 3               ; posts below this k, beams to k 6
 TX_GMIN         equ 1024            ; G x 65536 below this: flat (far)
+ASPH_KMAX       equ 7               ; asphalt flat from this k (k 0..6 textured)
 G_CAM_POS       equ G+$C13A26       ; view_cam_pos: x, y, z
 G_SHAPE_BASE    equ G+$C1CA78       ; shape_base (A4 of the scene code)
 G_RACE_MODE     equ G+$C093E0       ; race_mode: 0 practice, 1 qualifying, 2 race

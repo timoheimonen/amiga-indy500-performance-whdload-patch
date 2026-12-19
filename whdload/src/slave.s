@@ -1,4 +1,4 @@
-; Indianapolis 500 WHDLoad Slave V1.1
+; Indianapolis 500 WHDLoad Slave V1.2
 ; Copyright (c) 2026 Timo Heimonen <timo.heimonen@proton.me>
 ; Licensed under the MIT License. See the LICENSE file for details.
 ;
@@ -130,7 +130,7 @@ config: dc.b "C2:X:Original road and grass:0;"
         endif
 name:   dc.b "Indianapolis 500",0
 copy:   dc.b "1990 Papyrus / Electronic Arts",0
-info:   dc.b "Performance V1.1",10
+info:   dc.b "Performance V1.2",10
         dc.b "by Timo Heimonen",0
 disk_name:      dc.b "Disk.1",0
 settings_name:  dc.b "Settings",0
@@ -379,6 +379,7 @@ opt_off:    dc.w 0                      ; groups switched off: bit 0 road,
                                         ; 7 team liveries, 8 sky gradient,
                                         ; 9 sparks, 10 track in the mirrors
 opt_keys:   dc.b $10,$11,$12,$14,$15,$16,$17,$18,$20,$27,$37 ; Q W E T Y U I O A K M:
+cam_chase:  dc.b 0                      ; V: 0 cockpit, 1 3rd-person chase camera
             even                        ; raw keys the game does not use
         endif
 
@@ -405,7 +406,13 @@ keyboard:
         bchg d1,d0
         move.w d0,(a0)
         bclr #0,11(sp)
-.nopt:  move.l (sp)+,d1
+        bra.s .kdone
+.nopt:  cmp.b #$34,d0                   ; V pressed: toggle 3rd-person chase camera
+        bne.s .kdone
+        lea cam_chase(pc),a0
+        eor.b #1,(a0)
+        bclr #0,11(sp)
+.kdone: move.l (sp)+,d1
         movea.l (sp)+,a0
         endif
         move.l (sp)+,d0

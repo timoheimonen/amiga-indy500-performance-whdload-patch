@@ -1,4 +1,4 @@
-; Indianapolis 500 WHDLoad Slave V1.1
+; Indianapolis 500 WHDLoad Slave V1.2
 ; Copyright (c) 2026 Timo Heimonen <timo.heimonen@proton.me>
 ; Licensed under the MIT License. See the LICENSE file for details.
 ;
@@ -23,8 +23,8 @@ TB_FREE_COP     equ 12
 TB_ON           equ 16              ; byte
 TB_COCKPIT      equ 20              ; cockpit picture for the third buffer
 
-; Entry of frame_end (jmp). Triple buffering in the frame loop's in-car mode,
-; the game's frame_end everywhere else.
+; Entry of frame_end (jmp). Triple buffering in the frame loop's driving,
+; demo and replay modes, the game's frame_end everywhere else.
 tb_frame_end:
         movem.l d0-d3/a0-a2,-(sp)
         lea tb_vars(pc),a2
@@ -32,11 +32,15 @@ tb_frame_end:
         bne.s .classic
         btst #0,G_NO_SWAP
         bne.s .classic
+        btst #0,G_STATE
+        bne.s .classic
         btst #0,G_DEMO
-        bne.s .classic
+        bne.s .chk
         btst #1,G_MODE
+        beq.s .chk
+        tst.b G_FADE_MODE
         bne.s .classic
-        lea valid(pc),a0
+.chk:   lea valid(pc),a0
         tst.b (a0)
         beq.s .classic
         tst.b TB_ON(a2)
@@ -92,6 +96,9 @@ tb_end_frame:
         dbra d1,.copy
         dbra d0,.plane
         bsr tb_gauges_clear             ; no gauge drawn in it now
+        ifd OPTIONS
+        bsr chase_panel_clr_back
+        endif
 .band:  move.l attn_flags(pc),d0        ; status band rows 0-23 from the
         btst #AFB_68040,d0              ; finished frame (the game copies
         bne.s .bcpu                     ; from the front after its swap).
@@ -197,6 +204,10 @@ tb_activate:
         move.l #COPPER3,TB_FREE_COP(a2)
         st TB_ON(a2)
         bsr tb_gauges_on
+        ifd OPTIONS
+        lea panel_is_chase(pc),a0
+        bclr #2,(a0)                    ; BUF3 cleared from chase panel state
+        endif
         ifd CPUFILL
         bsr aga_activate
         endif
@@ -281,6 +292,12 @@ tb_vbl:
 ; Entry of the screen transition dispatcher: back to two buffers first.
 tb_transition:
         bsr tb_deactivate
+        ifd OPTIONS
+        move.l a0,-(sp)
+        lea panel_is_chase(pc),a0
+        clr.b (a0)
+        movea.l (sp)+,a0
+        endif
         ifd CPUFILL
         bsr aga_reset
         endif
@@ -288,3 +305,11 @@ tb_transition:
         add.w d0,d0
         move.w #$10,G_FADE_COUNT
         jmp F_TRANSITION_CONT
+
+; Replaces "jsr $C331A8" in frame_loop when entering a menu: leave triple
+; buffering and invalidate interpolation first.
+tb_menu:
+        bsr tb_deactivate
+        lea valid(pc),a0
+        clr.b (a0)
+        jmp G_MENU

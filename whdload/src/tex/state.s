@@ -1,4 +1,4 @@
-; Indianapolis 500 WHDLoad Slave V1.1
+; Indianapolis 500 WHDLoad Slave V1.2
 ; Copyright (c) 2026 Timo Heimonen <timo.heimonen@proton.me>
 ; Licensed under the MIT License. See the LICENSE file for details.
 ;
@@ -77,16 +77,16 @@ CM_STAIR        equ 3
 CM_HEAD         equ 4                   ; 5 heads
 CM_SHIRT        equ 9                   ; 16 shirts
 CM_N            equ 25
-cr_mat:         dc.b 13,9               ; 0: unused (a hole); colour, level
-                dc.b 1,9                ; shadow
-                dc.b 13,9               ; seat
-                dc.b 3,10               ; stairs
-                dc.b 6,4,7,12,6,6,1,8,14,5 ; heads: dark, light, tan, dark hair, blond
-                dc.b 4,10,12,10,9,11,11,10 ; shirts
-                dc.b 14,10,6,10,15,11,10,10
-                dc.b 5,12,15,9,13,12,2,11
-                dc.b 14,8,12,8,15,10,11,8
-cr_sh:          dc.b 0,-1,-3            ; brightness: colour 7, 8, 0 patterns
+cr_mat:         dc.b 13,8               ; 0: unused (a hole); colour, level
+                dc.b 1,7                ; shadow
+                dc.b 13,7               ; seat
+                dc.b 3,8                ; stairs
+                dc.b 6,3,7,10,6,5,1,6,14,4 ; heads: dark, light, tan, dark hair, blond
+                dc.b 15,7,13,8,7,8,8,9  ; shirts: neutrals, denim, race colours
+                dc.b 9,7,9,5,11,6,5,7
+                dc.b 4,8,12,7,6,7,14,7
+                dc.b 15,8,7,7,13,6,2,8
+cr_sh:          dc.b 0,-2,-4            ; brightness: colour 7, 8, 0 patterns
 cr_head:        dc.b CM_HEAD,CM_HEAD+1,CM_HEAD+2,CM_HEAD+3 ; heads by 3 random bits
                 dc.b CM_HEAD+4,CM_HEAD+1,CM_HEAD+2,CM_HEAD+1
 tw_hor:         dc.b 0                  ; tw_plane: flat axes (tex_face)

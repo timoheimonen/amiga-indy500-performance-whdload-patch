@@ -1,4 +1,4 @@
-; Indianapolis 500 WHDLoad Slave V1.1
+; Indianapolis 500 WHDLoad Slave V1.2
 ; Copyright (c) 2026 Timo Heimonen <timo.heimonen@proton.me>
 ; Licensed under the MIT License. See the LICENSE file for details.
 ;
@@ -202,7 +202,46 @@ c3_colours:
         move.b #$ef,4(a0)               ; rims: colour 15, level 7
         move.b #$08,5(a0)               ; dark parts: colour 8
         move.b #$00,6(a0)               ; cockpit: colour 0
+        move.b #$78,14(a0)              ; tyre top tread: colour 8, level 0
+        move.b #$b8,15(a0)              ; darker parts: colour 8, level 4
+        moveq #2,d2                     ; slots 0..2 -> mid (8..10) & dim (11..13)
+.sh:    moveq #0,d0
+        move.b (a0,d2.w),d0
+        moveq #2,d1                     ; -2 AGA levels (-10 %)
+        bsr.s .shade
+        move.b d0,8(a0,d2.w)
+        moveq #0,d0
+        move.b (a0,d2.w),d0
+        moveq #4,d1                     ; -4 AGA levels (-20 %)
+        bsr.s .shade
+        move.b d0,11(a0,d2.w)
+        dbra d2,.sh
         rts
+; D0 = AGA colour byte, D1 = levels darker (2 or 4) -> D0 = shaded colour byte.
+; Colours 0-3 stay unchanged; colour 11 uses deeper sky gradient entries.
+.shade: moveq #15,d4
+        and.w d0,d4                     ; base colour c
+        cmp.w #4,d4
+        bcs.s .sx
+        cmp.w #11,d4
+        bne.s .sl
+        cmp.w #2,d1                     ; light blue: deeper sky entries
+        beq.s .sb1
+        move.b #$ab,d0                  ; sky level 10
+        rts
+.sb1:   moveq #$7b,d0                   ; sky level 7
+        rts
+.sl:    lsr.w #4,d0
+        add.w #9,d0
+        andi.w #15,d0                   ; level 0..15
+        sub.w d1,d0
+        bpl.s .sc
+        moveq #0,d0
+.sc:    sub.w #9,d0
+        andi.w #15,d0
+        lsl.w #4,d0
+        or.w d4,d0
+.sx:    rts
 
 ; draw_car, draw_car_aerial: G_CAR_COLS = the two body colours of the car
 ; object A0 (the replaced move.w). With tex_on2 bit 3 a computer car

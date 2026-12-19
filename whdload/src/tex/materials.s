@@ -1,4 +1,4 @@
-; Indianapolis 500 WHDLoad Slave V1.1
+; Indianapolis 500 WHDLoad Slave V1.2
 ; Copyright (c) 2026 Timo Heimonen <timo.heimonen@proton.me>
 ; Licensed under the MIT License. See the LICENSE file for details.
 ;
@@ -32,6 +32,10 @@ fm_tab:
         dc.w 9400,11600,-7550,-7300,20,190
         dc.w 128,128,0,146,30
         dc.b 7,3
+        dc.b 4,0,FMF_FLAT|FMF_V,9       ; Yard of Bricks (start/finish line)
+        dc.w 3950,3990,7010,7330,-5,5
+        dc.w 256,256,220,0,0
+        dc.b 7,4
         dc.b -1
         even
 ; Texels 1-15 of each table: colour, level.
@@ -62,6 +66,10 @@ FMR     set FMR+1
         dc.b 8,9,8,10,8,11,8,12,8,13,8,14,8,15
         dc.b 0,0,0,1,0,2,0,3,0,5,0,6,0,7,0,8 ; colour 0
         dc.b 0,9,0,11,0,13,0,15,1,0,1,2,1,4
+        dc.b 8,1,8,4,4,2,4,4,4,6,4,8,4,9,4,11 ; Yard of Bricks: mortar, red
+        dc.b 4,13,6,2,6,4,6,6,6,8,7,5,7,7     ; and weathered clay pavers
+        even
+fm_bpal:        dc.b 3,4,4,5,6,6,7,7,8,8,9,9,10,11,12,13 ; brick tones
         even
 ; Rectangles of the atlases (FP_SIZE each), in order.
 FPH     macro                           ; atlas H: texel, u0, v0, w, h, pu, tu, pv, tv

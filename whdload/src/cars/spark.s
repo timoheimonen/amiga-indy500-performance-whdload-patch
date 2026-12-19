@@ -1,4 +1,4 @@
-; Indianapolis 500 WHDLoad Slave V1.1
+; Indianapolis 500 WHDLoad Slave V1.2
 ; Copyright (c) 2026 Timo Heimonen <timo.heimonen@proton.me>
 ; Licensed under the MIT License. See the LICENSE file for details.
 ;
@@ -45,8 +45,15 @@ sp_pos: movem.l d1/a0,-(sp)
         move.l d1,(a0)
         moveq #0,d1
         tst.b c3_obj(pc)
-        ble.s .v
-        movea.l -10(a2),a0
+        bmi.s .v
+        bne.s .ld
+        ifd OPTIONS
+        tst.b c3_chase(pc)
+        beq.s .v
+        else
+        bra.s .v
+        endif
+.ld:    movea.l -10(a2),a0
         move.w $c(a0),d1
 .v:     lea sp_v(pc),a0
         move.w d1,(a0)
@@ -63,8 +70,15 @@ sp_check:
         bne.s .x
         moveq #0,d3
         move.b c3_obj(pc),d3
-        ble.s .x                        ; no object, or the player's car
-        lea sp_st(pc),a0
+        bmi.s .x                        ; no object
+        bne.s .ok
+        ifd OPTIONS
+        tst.b c3_chase(pc)
+        beq.s .x                        ; cockpit view: no sparks on player
+        else
+        bra.s .x
+        endif
+.ok:    lea sp_st(pc),a0
         adda.w d3,a0
         move.w sp_v(pc),d0
         cmp.w #SP_VMIN,d0

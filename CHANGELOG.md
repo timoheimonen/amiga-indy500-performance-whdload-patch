@@ -1,5 +1,19 @@
 # Changelog
 
+## V1.2 19-12-2026
+
+- 50 fps interpolation for the attract demo and instant replay (including
+  half-speed, reverse, 4x and aerial views).
+- Key-toggleable 3rd-person chase camera (`V`) during driving and pause,
+  with smoothly following yaw, turn-entry sparks under the player car, and
+  the cockpit replaced by a digital telemetry bar (RPM bar and value,
+  speed, gear, fuel, temperature, boost and status/warning badges; demo and
+  instant replay unchanged).
+- Extended asphalt texture draw distance (~2x farther on straights and
+  turns).
+- Static per-face shading for 3D cars, Yard of Bricks start/finish texture,
+  4-tone shaded clouds and tuned daylight crowd palette.
+
 ## V1.1 21-11-2026
 
 - Rows of seats on the grandstands the game leaves without a crowd (all in

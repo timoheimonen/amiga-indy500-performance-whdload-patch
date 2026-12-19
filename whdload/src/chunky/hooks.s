@@ -1,4 +1,4 @@
-; Indianapolis 500 WHDLoad Slave V1.1
+; Indianapolis 500 WHDLoad Slave V1.2
 ; Copyright (c) 2026 Timo Heimonen <timo.heimonen@proton.me>
 ; Licensed under the MIT License. See the LICENSE file for details.
 ;
@@ -22,6 +22,20 @@ fast_view_begin:
         ifd INTERP
         lea xl_ck(pc),a0                ; a new view: no corner kept
         move.l #-1,(a0)
+        ifd OPTIONS
+        machine 68020
+        lea c3_chase(pc),a0
+        move.b chase_active(pc),(a0)
+        beq.s .ncsync
+        move.w chase_h(pc),c3_ch_h-c3_chase(a0)
+        move.l ch_ppos(pc),c3_ppos-c3_chase(a0)
+        move.w ch_ppos+4(pc),c3_ppos+4-c3_chase(a0)
+        move.l ch_pfr(pc),c3_pfr-c3_chase(a0)
+        move.w ch_pfr+4(pc),c3_pfr+4-c3_chase(a0)
+        move.w ch_pyaw(pc),c3_pyaw-c3_chase(a0)
+.ncsync:
+        machine 68000
+        endif
         endif
         movea.l (sp)+,a0
         ifd INTERP
@@ -45,6 +59,10 @@ fast_view_begin:
 ; Replaces "jsr draw_cars" in the cockpit view branch of frame_loop.
 fast_view_cars:
         ifd INTERP
+        ifd OPTIONS
+        btst #0,chase_active(pc)
+        bne.s .nomir
+        endif
         movem.l d0/a0-a1,-(sp)          ; the track in the mirrors, under
         lea G_VIEW_MATRIX,a0            ; the cars
         lea G_CAM_POS,a1
@@ -53,7 +71,7 @@ fast_view_cars:
         bsr.l mir_draw
         machine 68000
         movem.l (sp)+,d0/a0-a1
-        endif
+.nomir: endif
         jsr F_DRAW_CARS
 chunky_pause:
         move.l a0,-(sp)
@@ -81,6 +99,10 @@ fast_view_debris:
 
 ; Replaces "jsr $C15AC2" in the cockpit view branch. D0-D2: its arguments.
 fast_view_wheels:
+        ifd OPTIONS
+        btst #0,chase_active(pc)
+        bne.s view_flush
+        endif
         bsr.s chunky_resume
         jsr F_WHEELS
         bra.s view_flush
