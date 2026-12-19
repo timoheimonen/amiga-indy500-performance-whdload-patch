@@ -1,4 +1,4 @@
-; Indianapolis 500 WHDLoad Slave V1.1
+; Indianapolis 500 WHDLoad Slave V1.2
 ; Copyright (c) 2026 Timo Heimonen <timo.heimonen@proton.me>
 ; Licensed under the MIT License. See the LICENSE file for details.
 ;
@@ -60,6 +60,10 @@ tb_gauge_init:
 tb_cockpit_drawn:
         move.w #$100,$dff040
         move.l a0,-(sp)
+        ifd OPTIONS
+        lea panel_is_chase(pc),a0
+        clr.b (a0)
+        endif
         lea tb_vars(pc),a0
         tst.b TB_ON(a0)
         movea.l (sp)+,a0

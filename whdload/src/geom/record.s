@@ -1,4 +1,4 @@
-; Indianapolis 500 WHDLoad Slave V1.1
+; Indianapolis 500 WHDLoad Slave V1.2
 ; Copyright (c) 2026 Timo Heimonen <timo.heimonen@proton.me>
 ; Licensed under the MIT License. See the LICENSE file for details.
 ;
@@ -105,7 +105,9 @@ tex_class:
         beq.s .go
         cmp.b #5,d1
         beq.s .grs
-        cmp.b #11,d1                    ; colours 0, 7, 8, 11: a material
+        cmp.b #11,d1                    ; colours 0, 4, 7, 8, 11: a material
+        beq.s .fc
+        cmp.b #4,d1
         beq.s .fc
         cmp.b #7,d1
         beq.s .fc

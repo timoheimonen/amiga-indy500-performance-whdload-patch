@@ -1,4 +1,4 @@
-; Indianapolis 500 WHDLoad Slave V1.1
+; Indianapolis 500 WHDLoad Slave V1.2
 ; Copyright (c) 2026 Timo Heimonen <timo.heimonen@proton.me>
 ; Licensed under the MIT License. See the LICENSE file for details.
 ;
@@ -36,8 +36,21 @@ car_proj:
         sf (a0)
         sf sp_ok-c3_ok(a0)
         movea.l (sp)+,a0
+        ifd OPTIONS
+        tst.b c3_chase(pc)
+        beq.s .nc0
+        cmpi.l #G_CAR_OBJECTS,-10(a2)
+        bne.s .nc0
+        movem.l a0/a1,-(sp)
+        lea c3_ppos(pc),a0
+        lea G_T2W,a1
+        move.l (a0)+,(a1)+              ; exact player world x, y
+        move.w (a0),(a1)                ; exact player world z
+        move.w c3_pyaw(pc),G_CAR_HEAD
+        movem.l (sp)+,a0/a1
+.nc0:   endif
         jsr F_XFORM_SKY
-        bcs .x                          ; behind
+        bcs .beh                        ; behind
         bne .x                          ; outside
         movem.l d0-d6/a0-a2/a4,-(sp)
         lea cp_w(pc),a1
@@ -56,6 +69,18 @@ car_proj:
         move.b (a0,d0.w),d5
 .f:     clr.l cp_d-cp_w(a1)
         clr.w cp_d+4-cp_w(a1)
+        ifd OPTIONS
+        tst.b c3_chase(pc)
+        beq.s .nf0
+        tst.b c3_obj(pc)
+        bne.s .nf0
+        lea c3_pfr(pc),a0               ; exact player fraction (1/256)
+        lea cp_d(pc),a1
+        move.l (a0)+,(a1)+
+        move.w (a0),(a1)
+        lea cp_w(pc),a1
+        bra.s .nd
+.nf0:   endif
         tst.w d5
         beq.s .nd
         move.w -6(a2),d0                ; the next track position
@@ -156,5 +181,14 @@ car_proj:
         moveq #0,d7
         move.w #4,ccr                   ; in the view
 .x:     rts
+.beh:
+        ifd OPTIONS
+        tst.b c3_chase(pc)
+        bne.s .skipm
+        ori.b #1,ccr                    ; restore C=1 for cockpit mirrors
+        rts
+.skipm: andi.b #$fa,ccr                 ; C=0, Z=0: skip mirror and draw_car
+        endif
+        rts
 
         machine 68000

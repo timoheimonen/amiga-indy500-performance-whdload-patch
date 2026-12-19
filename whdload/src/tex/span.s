@@ -1,4 +1,4 @@
-; Indianapolis 500 WHDLoad Slave V1.1
+; Indianapolis 500 WHDLoad Slave V1.2
 ; Copyright (c) 2026 Timo Heimonen <timo.heimonen@proton.me>
 ; Licensed under the MIT License. See the LICENSE file for details.
 ;
@@ -79,8 +79,13 @@ tspan:
         beq .row
 .steps: moveq #5,d3                     ; k from which the chunks on both
         tst.b TS_MESH(a3)               ; sides are flat (mesh: haze), so
-        beq.s .kt                       ; u and v are not needed
-        moveq #7,d3                     ; trees, crowd: u and v up to k 6,
+        bne.s .msh                      ; u and v are not needed
+        move.l tx_tex(pc),d4
+        cmp.l TS_TEX(a3),d4
+        bne.s .kt
+        moveq #ASPH_KMAX,d3
+        bra.s .kt
+.msh:   moveq #7,d3                     ; trees, crowd: u and v up to k 6,
         cmpi.b #2,TS_MESH(a3)           ; no haze
         beq.s .kt
         cmpi.b #3,TS_MESH(a3)
@@ -201,9 +206,12 @@ tspan:
         cmp.w #2,d0                     ; mesh: wires below 2 texels a pixel
         bcc .haze
         bra.s .uv
-.opq:   cmp.w #5,d0
+.opq:   cmp.w TL_KT(a4),d0
         bcc .flat
-        movea.l TS_LUT(a3),a2
+        cmp.w #4,d0
+        bls.s .ok4
+        moveq #4,d0
+.ok4:   movea.l TS_LUT(a3),a2
         lsl.w #8,d0
         adda.w d0,a2
 .uv:    TUV
@@ -357,9 +365,12 @@ TPXO    set TPXO+1
         cmp.w TB_SIZE+8(a5),d0
         bcc.s .ma
         move.w TB_SIZE+8(a5),d0
-.ma:    cmp.w #5,d0
+.ma:    cmp.w #ASPH_KMAX,d0
         bcc .mflat
-        swap d0                         ; the ground colours of fade k
+        cmp.w #4,d0
+        bls.s .mak4
+        moveq #4,d0
+.mak4:  swap d0                         ; the ground colours of fade k
         clr.w d0
         movea.l tx_gsh(pc),a1
         adda.l d0,a1
@@ -375,9 +386,12 @@ TPXO    set TPXO+1
         cmp.w TB_SIZE+8(a5),d0
         bcc.s .mp
         move.w TB_SIZE+8(a5),d0
-.mp:    cmp.w #5,d0
+.mp:    cmp.w #ASPH_KMAX,d0
         bcc .mpflat
-        swap d0
+        cmp.w #4,d0
+        bls.s .mpk4
+        moveq #4,d0
+.mpk4:  swap d0
         clr.w d0
         movea.l tx_gsh(pc),a1
         adda.l d0,a1
@@ -471,9 +485,17 @@ TPXO    set TPXO+1
         bfffo d1{0:32},d2
         moveq #32,d3
         sub.w d2,d3
-        cmp.w #5,d3
+        moveq #5,d2
+        move.l tx_tex(pc),d0
+        cmp.l TS_TEX(a3),d0
+        bne.s .rk
+        moveq #ASPH_KMAX,d2
+.rk:    cmp.w d2,d3
         bcc .rflat
-        movea.l TS_LUT(a3),a2
+        cmp.w #4,d3
+        bls.s .rk4
+        moveq #4,d3
+.rk4:   movea.l TS_LUT(a3),a2
         lsl.w #8,d3
         adda.w d3,a2
         movea.l TS_TEX(a3),a1

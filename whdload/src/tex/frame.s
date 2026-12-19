@@ -1,4 +1,4 @@
-; Indianapolis 500 WHDLoad Slave V1.1
+; Indianapolis 500 WHDLoad Slave V1.2
 ; Copyright (c) 2026 Timo Heimonen <timo.heimonen@proton.me>
 ; Licensed under the MIT License. See the LICENSE file for details.
 ;
@@ -153,18 +153,23 @@ tex_frame:
         dbra d1,.cp
         lea tx_m(pc),a1
         lea tx_da(pc),a2
-        bsr.s .axis                     ; world x
+        bsr .axis                       ; world x
         addq.l #6,a1
-        bsr.s .axis                     ; world y
+        bsr .axis                       ; world y
         addq.l #6,a1
-        bsr.s .axis                     ; world z
+        bsr .axis                       ; world z
         lea tx_gnd(pc),a3
         movem.w tx_up(pc),d0-d2
         bsr .hz                         ; ground: world z = 0
         btst #0,G_VIEW_FLAGS            ; cockpit: the road 15 units below
         beq.s .h
+        ifd OPTIONS
+        move.w c3_ch_h(pc),d3           ; 3rd-person height above road
+        tst.b c3_chase(pc)
+        bne.s .chh
+        endif
         moveq #15,d3
-        moveq #0,d4
+.chh:   moveq #0,d4
 .h:     moveq #7,d5
         movea.l tx_lut(pc),a0
         bsr tsurf_init

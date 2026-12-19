@@ -1,4 +1,4 @@
-; Indianapolis 500 WHDLoad Slave V1.1
+; Indianapolis 500 WHDLoad Slave V1.2
 ; Copyright (c) 2026 Timo Heimonen <timo.heimonen@proton.me>
 ; Licensed under the MIT License. See the LICENSE file for details.
 ;
@@ -32,6 +32,18 @@ interp_checks:
         CHECKL F_COCKPIT_DRAWN+4,$00dff040
         CHECKW F_HUD_BAND,$4eb9
         CHECKL F_HUD_BAND+2,G_BAND_COPY
+        CHECKW F_REP_START,$4eb9
+        CHECKL F_REP_START+2,G_REP_START
+        CHECKW F_REP_BAND,$4eb9
+        CHECKL F_REP_BAND+2,G_BAND_COPY
+        CHECKW F_MENU_CALL,$4eb9
+        CHECKL F_MENU_CALL+2,G_MENU
+        ifd OPTIONS
+        CHECKW F_MIRROR_CALL,$4eb9
+        CHECKL F_MIRROR_CALL+2,CH_MIRROR_BLIT
+        CHECKW F_GAUGES_CALL,$4eb9
+        CHECKL F_GAUGES_CALL+2,CH_GAUGES_UPD
+        endif
         dc.l 0
 
 interp_install:
@@ -42,6 +54,8 @@ interp_install:
         move.w #$4eb9,F_LOOP_TOP
         move.l a0,F_LOOP_TOP+2
         move.w #$4e71,F_LOOP_TOP+6
+        lea interp_rep_step(pc),a0
+        move.l a0,F_REP_START+2
         lea interp_new_step(pc),a0
         move.w #$4eb9,F_SNAPSHOT
         move.l a0,F_SNAPSHOT+2
@@ -72,4 +86,13 @@ interp_install:
         move.w #$4e71,F_COCKPIT_DRAWN+6
         lea tb_band(pc),a0
         move.l a0,F_HUD_BAND+2
+        move.l a0,F_REP_BAND+2
+        lea tb_menu(pc),a0
+        move.l a0,F_MENU_CALL+2
+        ifd OPTIONS
+        lea chase_mirrors(pc),a0
+        move.l a0,F_MIRROR_CALL+2
+        lea chase_panel(pc),a0
+        move.l a0,F_GAUGES_CALL+2
+        endif
         rts

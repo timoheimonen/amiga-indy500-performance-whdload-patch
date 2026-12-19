@@ -1,4 +1,4 @@
-; Indianapolis 500 WHDLoad Slave V1.1
+; Indianapolis 500 WHDLoad Slave V1.2
 ; Copyright (c) 2026 Timo Heimonen <timo.heimonen@proton.me>
 ; Licensed under the MIT License. See the LICENSE file for details.
 ;
@@ -240,4 +240,15 @@ fill_install:
         lea sync_pattern(pc),a0
         move.w #$4eb9,F_PATTERN_REGS
         move.l a0,F_PATTERN_REGS+2
+        ifd OPTIONS
+        lea blits_wheels(pc),a0
+        move.l a0,F_WHEELS_CALL+2
+        endif
         rts
+        ifd OPTIONS
+blits_wheels:
+        btst #0,chase_active(pc)
+        bne.s .skip
+        jmp F_WHEELS
+.skip:  rts
+        endif

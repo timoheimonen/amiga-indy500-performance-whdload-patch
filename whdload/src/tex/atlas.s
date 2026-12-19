@@ -1,4 +1,4 @@
-; Indianapolis 500 WHDLoad Slave V1.1
+; Indianapolis 500 WHDLoad Slave V1.2
 ; Copyright (c) 2026 Timo Heimonen <timo.heimonen@proton.me>
 ; Licensed under the MIT License. See the LICENSE file for details.
 ;
@@ -37,6 +37,7 @@ fc_build:
         lea FP_SIZE(a5),a5
         bra.s .p
 .pd:    bsr .pylon
+        bsr .bricks
         movea.l tx_fhtex(pc),a0
         bsr .mips
         movea.l tx_fvtex(pc),a0
@@ -160,6 +161,53 @@ fc_build:
         subq.w #1,d5
         dbra d7,.dr
         movem.l (sp)+,d0-d2/d5-d7/a2
+        rts
+; Yard of Bricks (V, u 208-255, v 0-255): running bond courses of 3 x 8
+; texels (2 x 7 brick + 1 texel mortar), varied red and clay pavers.
+.bricks:
+        movea.l tx_fvtex(pc),a0
+        lea fm_bpal(pc),a2
+        moveq #0,d5                     ; v = 0..255
+.bv:    move.w #208,d4                  ; u = 208..255
+.bu:    moveq #0,d0
+        move.w d4,d0
+        sub.w #208,d0
+        divu.w #3,d0                    ; quotient = course (0..15)
+        move.l d0,d2
+        swap d2                         ; du within course (0 = mortar)
+        move.w d5,d3
+        btst #0,d0
+        beq.s .be
+        addq.w #4,d3                    ; half-brick stagger on odd rows
+.be:    move.w d3,d6
+        andi.w #7,d6                    ; dv within brick (0 = mortar)
+        lsr.w #3,d3
+        andi.w #31,d3                   ; col (0..31)
+        moveq #1,d7                     ; dark mortar seam
+        tst.w d2
+        beq.s .bp
+        tst.w d6
+        beq.s .bp
+        move.w d0,d1                    ; deterministic brick hash
+        mulu.w #17,d1
+        move.w d3,d7
+        mulu.w #31,d7
+        add.w d7,d1
+        eor.w d0,d3
+        mulu.w #7,d3
+        add.w d3,d1
+        andi.w #15,d1
+        move.b (a2,d1.w),d7
+.bp:    move.w d5,d1
+        lsl.w #8,d1
+        move.b d4,d1
+        move.b d7,(a0,d1.w)
+        addq.w #1,d4
+        cmp.w #256,d4
+        bcs.s .bu
+        addq.w #1,d5
+        cmp.w #256,d5
+        bcs.s .bv
         rts
 ; R1-R3 of the atlas at A0 (the middle of R0), $10000 apart: each block
 ; of 2 b texels the rounded mean of its 4 blocks of b in the level

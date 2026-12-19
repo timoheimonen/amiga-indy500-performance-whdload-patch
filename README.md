@@ -1,12 +1,14 @@
-<!-- Indianapolis 500 WHDLoad Slave V1.1
+<!-- Indianapolis 500 WHDLoad Slave V1.2
 Copyright (c) 2026 Timo Heimonen <timo.heimonen@proton.me>
 Licensed under the MIT License. See the LICENSE file for details. -->
 
 # Indianapolis 500 Performance WHDLoad patch
 
-**Version 1.1.** Intended for emulator use (JIT, 68060) only.
+**Version 1.2.** Intended for emulator use (JIT) only.
 
-![The start of a race](screenshots/06_race_start_field.png)
+| Cockpit view | 3rd-person chase view (`V`) |
+|---|---|
+| ![The start of a race in cockpit view](screenshots/06_race_start_field.png) | ![The start of a race in 3rd-person chase view](screenshots/34_chase_race_start.png) |
 
 A WHDLoad install of Indianapolis 500 (Papyrus / Electronic Arts, 1989;
 Amiga 1990) that draws the 3D view at up to 50 frames per second in 256
@@ -26,7 +28,7 @@ start or while driving ([Graphics options](#graphics-options)).
 
 ## Requirements
 
-- An emulated Amiga with a 68060 and JIT, the AGA chipset, 2 MiB of Chip RAM
+- An emulated Amiga with JIT, the AGA chipset, 2 MiB of Chip RAM
   and at least 4 MiB of Fast RAM. The game takes 512 KiB of Chip RAM and
   about 2.9 MiB of other memory; WHDLoad and the OS need the rest.
 - Kickstart 3.1 and [WHDLoad](https://www.whdload.de/) 17 or later.
@@ -94,6 +96,15 @@ sum of the values below), or with a key while the game runs.
 The road and grass textures take the largest share of the drawing time, then
 the walls and fences, the grandstands and the 3D cars; the sky and the car
 colours cost nothing. The game's speed does not depend on the frame rate.
+
+Press **V** during driving (Practice, Qualifying or Race, including while
+paused) to toggle between the cockpit camera and a 3rd-person chase camera with
+smoothly following yaw. In chase view the cockpit is replaced by a digital
+telemetry bar showing speed, RPM bar and readout, gear, fuel, temperature,
+boost and warnings (cruise, low fuel, oil, tire, engine), and the front wheels
+and mirrors are hidden. Demo and instant replay cameras are unchanged. Because
+the full 3D player car is drawn close up, chase view is heavier than the
+cockpit view in crowded race scenes and turns.
 
 ## Detail option
 

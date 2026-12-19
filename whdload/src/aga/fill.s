@@ -1,4 +1,4 @@
-; Indianapolis 500 WHDLoad Slave V1.1
+; Indianapolis 500 WHDLoad Slave V1.2
 ; Copyright (c) 2026 Timo Heimonen <timo.heimonen@proton.me>
 ; Licensed under the MIT License. See the LICENSE file for details.
 ;
@@ -43,9 +43,18 @@ c_poly_fill:
         lea hs_l(pc),a1
         lea (a1,d2.w*2),a1
         tst.b d4
-        bne.s .tex
+        bne .tex
         move.b ctab(pc),d5              ; the colour as a long
-        move.b d5,d0
+        btst #0,pe_rel(pc)              ; clouds (camera-relative colour 15):
+        beq.s .solid                    ; soft 4-tone shading when sky is on
+        cmp.b #15,d5
+        bne.s .solid
+        tst.b sky_flat(pc)
+        bne.s .solid
+        cmp.w #3,d6
+        bcs.s .solid
+        bra.s .cloud
+.solid: move.b d5,d0
         lsl.w #8,d5
         move.b d0,d5
         move.w d5,d0
@@ -66,6 +75,38 @@ c_poly_fill:
         move.l #$ffffffff,$44(a0)
         movem.l (sp)+,d2-d7/a2-a6
         rts
+; Soft 4-tone vertical shading for clouds (top bright sunlit, shaded belly).
+.cloud: move.w d6,d2                    ; h = rows - 1 (>= 3)
+        addq.w #1,d2                    ; total rows
+        move.w d2,d3
+        lsr.w #1,d3                     ; band 0 -> 1 at 50 %
+        move.w d2,d4
+        mulu.w #3,d4
+        lsr.w #2,d4                     ; band 1 -> 2 at 75 %
+        move.w d2,d7
+        mulu.w #9,d7
+        divu.w #10,d7                   ; band 2 -> 3 at 90 %
+        moveq #0,d2                     ; row index 0..h
+.crow:  move.l #$1f1f1f1f,d5            ; top 50 %: bright sunlit white
+        cmp.w d3,d2
+        bcs.s .cd
+        move.l #$0f0f0f0f,d5            ; 50-75 %: original white
+        cmp.w d4,d2
+        bcs.s .cd
+        move.l #$efefefef,d5            ; 75-90 %: soft lower mid
+        cmp.w d7,d2
+        bcs.s .cd
+        move.l #$dfdfdfdf,d5            ; 90-100 %: soft shaded underside
+.cd:    move.w (a1),d0
+        move.w hs_r-hs_l(a1),d1
+        addq.l #2,a1
+        HCLAMP d0,d1,.cn
+        movea.l a6,a0
+        bsr hrow_solid
+.cn:    lea VIEW_W(a6),a6
+        addq.w #1,d2
+        dbra d6,.crow
+        bra .end
 ; Textured spans (tex_poly): each row from its left to its right pixel.
 .tex:   lea tx_loc+TL_ROW(pc),a3        ; tspan: another surface (TROW0)
         move.w #TROW_NONE,(a3)
@@ -81,7 +122,7 @@ c_poly_fill:
 .tn:    lea VIEW_W(a6),a6
         addq.w #1,d2
         dbra d6,.trow
-        bra.s .end
+        bra .end
 
 ; The dither word of row r is the game's word of its first row YMIN,
 ; flipped by G_DITHER when r - YMIN is odd.
